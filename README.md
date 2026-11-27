@@ -1,5 +1,7 @@
 # research-sources (`rsrc`)
 
+> Fork of [SamuelZ12/research-sources](https://github.com/SamuelZ12/research-sources). It adds [setup on a server shared by several agents](docs/server-setup.md) and [cookie import](docs/cookies.md) for X and Reddit sign-in on machines without a desktop browser.
+
 `rsrc` is a command-line tool that lets an AI agent read sites that web search covers poorly: X, Reddit, Hacker News, YouTube and [three more](#sources).
 
 - **Finds what web search misses.** In a five-topic test, an agent with an early `rsrc` cited at least four URLs per topic that web search alone did not.
@@ -34,7 +36,7 @@ Then give your agent the [skill](skills/research-sources/SKILL.md), which says w
 npx skills add SamuelZ12/research-sources
 ```
 
-Without Node.js, copy the `skills/research-sources` folder into the folder your agent loads skills from. Then ask something like "What is Hacker News saying about Claude Code this month?"
+Without Node.js, copy the `skills/research-sources` folder into the folder your agent loads skills from. On a server where several agents share one install, follow [server-setup.md](docs/server-setup.md). To sign in to X or Reddit there, import your browser cookies with [cookies.md](docs/cookies.md). Then ask something like "What is Hacker News saying about Claude Code this month?"
 
 ## Sources
 
