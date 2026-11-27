@@ -1,9 +1,9 @@
 """YouTube via the `yt-dlp` program: `search` (the results page, one run) and `read` (one video's
 details and the transcript of its original audio, taken from its caption track).
 
-Every yt-dlp run goes through `ctx.runner` with fixed flags and a four-variable environment: no config
-file, no cookie, no login, no retry, and no proxy flag or variable (yt-dlp
-then asks the operating system for one). A rate limit or a block stops the command at once. Which
+Every yt-dlp run goes through `ctx.runner` with fixed flags and a small environment: no config
+file, no cookie, no login, no retry and no proxy flag. The standard proxy variables are passed on when
+set, so a machine whose address YouTube refuses (a cloud server) can send these runs through one. A rate limit or a block stops the command at once. Which
 caption track is the original audio's is decided in `youtube_original`.
 """
 
@@ -29,9 +29,10 @@ BACKEND = "yt-dlp"
 SOURCE = "youtube"
 WATCH = "https://www.youtube.com/watch?v="
 FIXED = ("--ignore-config", "--no-cookies-from-browser", "--retries", "0", "--extractor-retries", "0")
-# No proxy variable is passed on. With none named yt-dlp asks the operating system, so on macOS a
-# proxy set in System Settings would still be used.
-PASSED_ENV = ("PATH", "HOME", "LANG", "TMPDIR")
+# The proxy variables reach yt-dlp when set. With none set yt-dlp asks the operating system, so on
+# macOS a proxy set in System Settings would still be used.
+PROXY_ENV = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy", "NO_PROXY", "no_proxy")
+PASSED_ENV = ("PATH", "HOME", "LANG", "TMPDIR", *PROXY_ENV)
 SEARCH_TIMEOUT = 60
 META_TIMEOUT = 30
 CAPTION_TIMEOUT = 30

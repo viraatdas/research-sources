@@ -133,7 +133,7 @@ def rsrc(monkeypatch, capsys, environ):
 
 # search
 
-def test_search_is_one_run_with_the_fixed_flags_and_a_four_variable_environment(rsrc, environ):
+def test_search_is_one_run_with_the_fixed_flags_and_a_small_environment(rsrc, environ):
     fake = FakeRunner(ok(SEARCH))
 
     rsrc(["search", "Claude Code"], fake)
@@ -143,6 +143,18 @@ def test_search_is_one_run_with_the_fixed_flags_and_a_four_variable_environment(
     assert timeout == 60
     assert options == {"env": {key: environ[key] for key in ("PATH", "HOME", "LANG", "TMPDIR")}}
 
+
+
+def test_proxy_variables_reach_yt_dlp_and_nothing_else_does(rsrc, environ):
+    fake = FakeRunner(ok(SEARCH))
+    proxied = {**environ, "HTTPS_PROXY": "http://localhost:1056", "no_proxy": "localhost"}
+
+    rsrc(["search", "Claude Code"], fake, environ=proxied)
+
+    [(_, _, options)] = fake.calls
+    assert options["env"]["HTTPS_PROXY"] == "http://localhost:1056"
+    assert options["env"]["no_proxy"] == "localhost"
+    assert "YOUTUBE_API_KEY" not in options["env"]
 
 def test_search_limit_is_the_number_of_results_asked_for(rsrc):
     fake = FakeRunner(ok(SEARCH))
