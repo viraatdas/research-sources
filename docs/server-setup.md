@@ -57,7 +57,35 @@ Sites treat traffic from datacenter addresses (AWS, GCP and similar) differently
 | Reddit search and live threads | Refused: Reddit answers 403 to this address for logged-out pages, for signed-in pages, and for its OAuth API with a valid session token. Ego Lite needs a desktop |
 | X search and timelines | Refused with HTTP 401 for a session exported from a signed-in browser |
 
-The refusals are about the network, not the tools: another client for the same site (YouTube.js, youtube-transcript-api, a different Reddit CLI) meets the same block. What gets past them:
+The refusals are about the network, not the tools. Measured the same day, other clients for the same site (YouTube.js, youtube-transcript-api, yt-dlp with six different YouTube clients) met the same block.
 
-- **A home connection.** Send only these sites' requests through a machine on a residential connection, for example a Tailscale exit node reached through `tailscaled --socks5-server`. Note that `rsrc`'s YouTube channel deliberately drops proxy settings.
-- **A hosted service that fetches for you,** such as Supadata for YouTube transcripts, or Filmot for searching what was said inside videos.
+## Sending YouTube and X through a home connection
+
+A Tailscale exit node on a home connection gives these requests a residential address without routing anything else. With Tailscale in userspace networking, only traffic sent to tailscaled's own proxy uses the exit node:
+
+```sh
+tailscaled --tun=userspace-networking --statedir=STATE --socket=SOCKET --port=41641 \
+  --socks5-server=localhost:1055 --outbound-http-proxy-listen=localhost:1056
+tailscale --socket SOCKET set --exit-node=HOME-NODE
+curl --proxy http://localhost:1056 https://checkip.amazonaws.com   # prints the home address
+```
+
+`rsrc` honours `HTTPS_PROXY`, and its YouTube channel passes the proxy variables on to yt-dlp. A small wrapper earlier on `PATH` sets them only for the channels that need them:
+
+```sh
+#!/bin/sh
+case "$1" in youtube|x|reddit) export HTTPS_PROXY=http://localhost:1056 HTTP_PROXY=http://localhost:1056 ;; esac
+exec /path/to/the/real/rsrc "$@"
+```
+
+Results through a home exit node on 2026-11-27:
+
+| Source | Through home |
+|---|---|
+| YouTube video details and transcripts | Works |
+| X search and timelines | Depends on the session. A session first used from the cloud address was refused with 401 from home too, so import fresh cookies after the route is in place |
+| Reddit | Refused: from a home address Reddit answers non-browser requests with a "Prove your humanity" page. Only a real browser (Ego Lite, or a browser driven on the machine) gets through |
+
+Keep sites where your own account matters, such as LinkedIn, off a shared home address unless you mean to put them there.
+
+A hosted service that fetches for you is the other way past the blocks: Supadata for YouTube transcripts, or Filmot for searching what was said inside videos.
